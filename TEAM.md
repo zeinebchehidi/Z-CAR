@@ -23,7 +23,7 @@ update it before every push.** Keep entries short; newest first in each log.
 | 5. Booking flow | ⏳ next (Hedi) |
 | 6. Client area | ⬜ |
 | 7. Reviews | ⬜ |
-| 8. Admin area | ⏳ in progress (Zeineb): categories ✅ · cars ✅ · users, reservations, payments, reviews, dashboard ⬜ |
+| 8. Admin area | ⏳ in progress (Zeineb): categories ✅ · cars ✅ · users ✅ · reservations, payments, reviews, dashboard ⬜ |
 | 9. Fixtures + README | ✅ fixtures done (Zeineb) · README ⬜ |
 
 Update with ⏳ in progress / ✅ done.
@@ -67,6 +67,9 @@ Format: `ClassName::method(args)` — what it does — owner.
   `Car.image` stores only the filename. Replacing or deleting a car removes the old file. Display path:
   `asset('uploads/cars/' ~ car.image)`, fallback `images/car-placeholder.png` (same as `car/_card.html.twig`).
 - A car with reservations or reviews cannot be deleted (keeps the history): the admin unchecks "Available for booking".
+- Admin users: list, details (with the user's reservations), edit and delete. No "new" page (users sign up on
+  `/register`) and no password field. The admin role is an "Administrator" checkbox (roles `['ROLE_ADMIN']` or `[]`).
+  An admin cannot remove their own admin role or delete themselves; a user with reservations or reviews cannot be deleted.
 
 ## Entity / migration log
 - `Version20261125200000` — initial schema (all 6 entities) — Hedi — applied.

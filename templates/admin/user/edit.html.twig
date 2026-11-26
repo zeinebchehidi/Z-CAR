@@ -1,0 +1,13 @@
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Edit {{ user.fullName }} · Admin{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-3">Edit user: {{ user.fullName }}</h1>
+
+    <div class="card shadow-sm" style="max-width: 50rem;">
+        <div class="card-body">
+            {{ include('admin/user/_form.html.twig', {button_label: 'Update'}) }}
+        </div>
+    </div>
+{% endblock %}
