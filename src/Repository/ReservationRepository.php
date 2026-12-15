@@ -37,4 +37,34 @@ class ReservationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleColumnResult();
     }
+
+    /**
+     * Admin list: filter by status and by start/end date, newest first.
+     *
+     * @return Reservation[]
+     */
+    public function findByFilters(
+        ?ReservationStatus $status,
+        ?\DateTimeImmutable $from,
+        ?\DateTimeImmutable $to
+    ): array {
+        $qb = $this->createQueryBuilder('r')
+            ->innerJoin('r.user', 'u')->addSelect('u')
+            ->innerJoin('r.car', 'c')->addSelect('c')
+            ->leftJoin('r.payment', 'p')->addSelect('p')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC');
+
+        if ($status !== null) {
+            $qb->andWhere('r.status = :status')->setParameter('status', $status->value);
+        }
+        if ($from !== null) {
+            $qb->andWhere('r.startDate >= :from')->setParameter('from', $from, Types::DATE_IMMUTABLE);
+        }
+        if ($to !== null) {
+            $qb->andWhere('r.endDate <= :to')->setParameter('to', $to, Types::DATE_IMMUTABLE);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
