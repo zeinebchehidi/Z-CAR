@@ -10,9 +10,9 @@
         { url: '/admin/cars', label: 'Cars', icon: 'car-front' },
         { url: '/admin/categories', label: 'Categories', icon: 'tags' },
         { url: path('admin_reservation_index'), label: 'Reservations', icon: 'calendar' },
+        { url: '/admin/payments', label: 'Payments', icon: 'credit-card', count: pending_cash_payments|default(0) },
         { url: '/admin/reviews', label: 'Reviews', icon: 'star', count: pending_reviews|default(0) },
         { url: '/admin/users', label: 'Users', icon: 'people' },
-        { url: '/admin/payments', label: 'Payments', icon: 'credit-card', count: pending_cash_payments|default(0) },
     ] %}
     <div class="container-fluid">
         <div class="row">
