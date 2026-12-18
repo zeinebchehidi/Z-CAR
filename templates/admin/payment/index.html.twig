@@ -1,0 +1,80 @@
+{% extends 'admin/base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Payments · Admin{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Payments <span class="text-muted fs-6">({{ payments|length }})</span></h1>
+    </div>
+
+    <form method="get" action="{{ path('admin_payment_index') }}" class="card shadow-sm mb-3">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All</option>
+                    {% for s in statuses %}
+                        <option value="{{ s.value }}" {{ filters.status == s.value ? 'selected' : '' }}>{{ s.value|capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+                <a href="{{ path('admin_payment_index') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Reservation</th>
+                        <th>Client</th>
+                        <th>Car</th>
+                        <th class="text-end">Amount</th>
+                        <th>Method</th>
+                        <th class="text-center">Status</th>
+                        <th>Paid on</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for payment in payments %}
+                    <tr>
+                        <td>{{ payment.id }}</td>
+                        <td>
+                            <a href="{{ path('admin_reservation_show', {id: payment.reservation.id}) }}">#{{ payment.reservation.id }}</a>
+                            <div class="mt-1">{{ ui.status_badge(payment.reservation.status) }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ payment.reservation.user.fullName }}</div>
+                            <div class="small text-muted">{{ payment.reservation.user.email }}</div>
+                        </td>
+                        <td>{{ payment.reservation.car.brand }} {{ payment.reservation.car.model }}</td>
+                        <td class="text-end fw-semibold">€{{ payment.amount|number_format(2) }}</td>
+                        <td>{{ payment.method ? payment.method.value|capitalize : '—' }}</td>
+                        <td class="text-center">{{ ui.status_badge(payment.status) }}</td>
+                        <td class="small">{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '—' }}</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ path('admin_payment_show', {id: payment.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                {{ include('admin/payment/_actions.html.twig', {payment: payment, allowed: allowed[payment.id]}) }}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">No payments found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
