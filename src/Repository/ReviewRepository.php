@@ -32,4 +32,30 @@ class ReviewRepository extends ServiceEntityRepository
 
         return array_map('floatval', array_column($rows, 'average', 'carId'));
     }
+
+    /**
+     * Reviews for the admin list, newest first, optionally filtered:
+     * true = approved only, false = waiting for approval only, null = all.
+     * The client and the car are loaded in the same query (addSelect),
+     * so the list page does not run one extra query per row.
+     *
+     * @return Review[]
+     */
+    public function findByFilters(?bool $approved = null): array
+    {
+        $queryBuilder = $this->createQueryBuilder('r')
+            ->addSelect('u', 'c')
+            ->join('r.user', 'u')
+            ->join('r.car', 'c')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC');
+
+        if (null !== $approved) {
+            $queryBuilder
+                ->andWhere('r.isApproved = :approved')
+                ->setParameter('approved', $approved);
+        }
+
+        return $queryBuilder->getQuery()->getResult();
+    }
 }
