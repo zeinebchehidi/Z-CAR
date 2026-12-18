@@ -1,0 +1,48 @@
+{% extends 'admin/base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Review #{{ review.id }} · Admin{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Review #{{ review.id }}</h1>
+        <a href="{{ path('admin_review_index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to reviews
+        </a>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Client</dt>
+                <dd class="col-sm-9">{{ review.user.fullName }} <span class="text-muted">· {{ review.user.email }}</span></dd>
+
+                <dt class="col-sm-3">Car</dt>
+                <dd class="col-sm-9">{{ review.car.brand }} {{ review.car.model }} <code>{{ review.car.plateNumber }}</code></dd>
+
+                <dt class="col-sm-3">Rating</dt>
+                <dd class="col-sm-9">{{ ui.stars(review.rating) }} <span class="text-muted small">({{ review.rating }} / 5)</span></dd>
+
+                <dt class="col-sm-3">Comment</dt>
+                <dd class="col-sm-9" style="white-space: pre-line;">{{ review.comment }}</dd>
+
+                <dt class="col-sm-3">Created at</dt>
+                <dd class="col-sm-9">{{ review.createdAt|date('d/m/Y H:i') }}</dd>
+
+                <dt class="col-sm-3">Status</dt>
+                <dd class="col-sm-9 mb-0">
+                    {% if review.approved %}
+                        <span class="badge rounded-pill text-bg-success">Approved</span>
+                        <span class="text-muted small ms-1">visible on the site</span>
+                    {% else %}
+                        <span class="badge rounded-pill text-bg-warning">Waiting</span>
+                        <span class="text-muted small ms-1">hidden until approved</span>
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            {{ include('admin/review/_actions.html.twig', {review: review, allowed: allowed}) }}
+        </div>
+    </div>
+{% endblock %}

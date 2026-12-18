@@ -1,7 +1,8 @@
 {# Back-office layout: dark sidebar on the left, content on the right.
    Admin pages do {% extends 'admin/base.html.twig' %} and fill {% block body %}. #}
 {% extends 'base.html.twig' %}
-
+{# No top navbar on admin pages: the sidebar replaces it. #}
+{% block navbar %}{% endblock %}
 {% block main %}
     {# shortcut: counters come from optional template variables; move them to a Twig global or
        a small service in step 8 so every admin page shows them without each controller passing them. #}
@@ -10,8 +11,8 @@
         { url: '/admin/cars', label: 'Cars', icon: 'car-front' },
         { url: '/admin/categories', label: 'Categories', icon: 'tags' },
         { url: path('admin_reservation_index'), label: 'Reservations', icon: 'calendar' },
-        { url: path('admin_payment_index'), label: 'Payments', icon: 'credit-card', count: pending_cash_payments|default(0) },        { url: '/admin/reviews', label: 'Reviews', icon: 'star', count: pending_reviews|default(0) },
-        { url: '/admin/users', label: 'Users', icon: 'people' },
+        { url: path('admin_payment_index'), label: 'Payments', icon: 'credit-card', count: pending_cash_payments|default(0) },        
+        { url: path('admin_review_index'), label: 'Reviews', icon: 'star', count: pending_reviews|default(0) },        { url: '/admin/users', label: 'Users', icon: 'people' },
     ] %}
     <div class="container-fluid">
         <div class="row">
@@ -32,6 +33,20 @@
                             </a>
                         </li>
                     {% endfor %}
+                </ul>
+                <hr class="border-secondary">
+                <div class="px-3 pb-2 small text-white-50">{{ app.user.userIdentifier }}</div>
+                <ul class="nav nav-pills flex-column gap-1">
+                    <li class="nav-item">
+                        <a href="{{ path('app_home') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
+                            <i class="bi bi-house"></i> View site
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ path('app_logout') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
+                            <i class="bi bi-box-arrow-right"></i> Log out
+                        </a>
+                    </li>
                 </ul>
             </nav>
             <main class="col-lg-10 p-4">
