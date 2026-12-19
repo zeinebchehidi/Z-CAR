@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Car;
 use App\Entity\Reservation;
+use App\Enum\ReservationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -58,5 +59,26 @@ class CarRepository extends ServiceEntityRepository
         }
 
         return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Dashboard: the most rented cars, i.e. the cars with the most non-cancelled reservations.
+     * Each row is ['car' => Car, 'rentals' => number of reservations].
+     *
+     * @return array<int, array{car: Car, rentals: int|string}>
+     */
+    public function findMostRented(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('c')
+            ->select('c AS car', 'COUNT(r.id) AS rentals')
+            ->innerJoin('c.reservations', 'r')
+            ->andWhere('r.status != :cancelled')
+            ->setParameter('cancelled', ReservationStatus::Cancelled->value)
+            ->groupBy('c.id')
+            ->orderBy('rentals', 'DESC')
+            ->addOrderBy('c.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 }
