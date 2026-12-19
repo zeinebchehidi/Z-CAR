@@ -41,4 +41,22 @@ class PaymentRepository extends ServiceEntityRepository
 
         return $queryBuilder->getQuery()->getResult();
     }
+
+    /**
+     * Dashboard: revenue, i.e. the sum of the paid payments.
+     * Pending payments are not counted, and neither are refunded ones.
+     * Returned as a string like the amount column ("1234.50"), to avoid float rounding errors.
+     */
+    public function sumPaid(): string
+    {
+        $total = $this->createQueryBuilder('p')
+            ->select('SUM(p.amount)')
+            ->andWhere('p.status = :paid')
+            ->setParameter('paid', PaymentStatus::Paid)
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        // SUM() returns null when there is no paid payment at all.
+        return null === $total ? '0.00' : (string) $total;
+    }
 }
