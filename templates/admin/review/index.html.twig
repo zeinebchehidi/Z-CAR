@@ -1,0 +1,79 @@
+{% extends 'admin/base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Reviews · Admin{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Reviews <span class="text-muted fs-6">({{ reviews|length }})</span></h1>
+    </div>
+
+    <form method="get" action="{{ path('admin_review_index') }}" class="card shadow-sm mb-3">
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="status" class="form-label">Status</label>
+                <select name="status" id="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="pending" {{ filters.status == 'pending' ? 'selected' : '' }}>Waiting for approval</option>
+                    <option value="approved" {{ filters.status == 'approved' ? 'selected' : '' }}>Approved</option>
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-funnel"></i> Filter</button>
+                <a href="{{ path('admin_review_index') }}" class="btn btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Client</th>
+                        <th>Car</th>
+                        <th>Rating</th>
+                        <th>Comment</th>
+                        <th>Date</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for review in reviews %}
+                    <tr>
+                        <td>{{ review.id }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ review.user.fullName }}</div>
+                            <div class="small text-muted">{{ review.user.email }}</div>
+                        </td>
+                        <td>{{ review.car.brand }} {{ review.car.model }}</td>
+                        <td>{{ ui.stars(review.rating) }}</td>
+                        <td class="small">{{ review.comment|length > 80 ? review.comment|slice(0, 80) ~ '…' : review.comment }}</td>                        <td class="small">{{ review.createdAt|date('d/m/Y') }}</td>
+                        <td class="text-center">
+                            {% if review.approved %}
+                                <span class="badge rounded-pill text-bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge rounded-pill text-bg-warning">Waiting</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{{ path('admin_review_show', {id: review.id}) }}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                {{ include('admin/review/_actions.html.twig', {review: review, allowed: allowed[review.id]}) }}
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No reviews found.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

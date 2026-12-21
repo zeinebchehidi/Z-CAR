@@ -1,0 +1,23 @@
+<div class="d-inline-flex gap-1">
+    {% if allowed.confirm %}
+        <form method="post" action="{{ path('admin_reservation_confirm', {id: reservation.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('reservation_confirm' ~ reservation.id) }}">
+            <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Confirm</button>
+        </form>
+    {% endif %}
+
+    {% if allowed.complete %}
+        <form method="post" action="{{ path('admin_reservation_complete', {id: reservation.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('reservation_complete' ~ reservation.id) }}">
+            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-flag"></i> Mark completed</button>
+        </form>
+    {% endif %}
+
+    {% if allowed.cancel %}
+        <form method="post" action="{{ path('admin_reservation_cancel', {id: reservation.id}) }}"
+              onsubmit="return confirm('Cancel reservation #{{ reservation.id }}?');">
+            <input type="hidden" name="_token" value="{{ csrf_token('reservation_cancel' ~ reservation.id) }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Cancel</button>
+        </form>
+    {% endif %}
+</div>

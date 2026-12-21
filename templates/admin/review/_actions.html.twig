@@ -1,0 +1,19 @@
+{# Action buttons for one review. Expects: review, allowed (from ReviewModerationService::allowedActions()). #}
+{% if allowed.approve %}
+    <form method="post" action="{{ path('admin_review_approve', {id: review.id}) }}" class="d-inline">
+        <input type="hidden" name="_token" value="{{ csrf_token('review_approve' ~ review.id) }}">
+        <button type="submit" class="btn btn-sm btn-success">
+            <i class="bi bi-check-lg"></i> Approve
+        </button>
+    </form>
+{% endif %}
+
+{% if allowed.delete %}
+    <form method="post" action="{{ path('admin_review_delete', {id: review.id}) }}" class="d-inline"
+          onsubmit="return confirm('Delete this review? This cannot be undone.');">
+        <input type="hidden" name="_token" value="{{ csrf_token('review_delete' ~ review.id) }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="bi bi-trash"></i> Delete
+        </button>
+    </form>
+{% endif %}

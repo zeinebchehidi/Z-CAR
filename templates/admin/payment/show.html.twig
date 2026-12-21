@@ -1,0 +1,79 @@
+{% extends 'admin/base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Payment #{{ payment.id }} · Admin{% endblock %}
+
+{% block body %}
+    {% set reservation = payment.reservation %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Payment #{{ payment.id }}</h1>
+        <a href="{{ path('admin_payment_index') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to payments
+        </a>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Payment</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Amount</span>
+                        <span class="fw-semibold">€{{ payment.amount|number_format(2) }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Method</span>
+                        <span>{{ payment.method ? payment.method.value|capitalize : 'Not chosen yet' }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Status</span>
+                        {{ ui.status_badge(payment.status) }}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Paid on</span>
+                        <span>{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '—' }}</span>
+                    </li>
+                </ul>
+                <div class="card-footer d-flex gap-2">
+                    {{ include('admin/payment/_actions.html.twig', {payment: payment, allowed: allowed}) }}
+                    {% if not allowed.validate_cash and not allowed.refund %}
+                        <span class="text-muted small">No action available for this payment.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header fw-semibold">Reservation</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Reservation</span>
+                        <a href="{{ path('admin_reservation_show', {id: reservation.id}) }}">#{{ reservation.id }}</a>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Status</span>
+                        {{ ui.status_badge(reservation.status) }}
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Client</span>
+                        <span>{{ reservation.user.fullName }} ({{ reservation.user.email }})</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Car</span>
+                        <span>{{ reservation.car.brand }} {{ reservation.car.model }} · <code>{{ reservation.car.plateNumber }}</code></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Dates</span>
+                        <span>{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Total price</span>
+                        <span class="fw-semibold">€{{ reservation.totalPrice|number_format(2) }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+{% endblock %}

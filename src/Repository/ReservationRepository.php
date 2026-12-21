@@ -46,4 +46,65 @@ class ReservationRepository extends ServiceEntityRepository
     {
         return $car->isAvailable() && !in_array($car->getId(), $this->findBookedCarIds($start, $end));
     }
+
+    /**
+     * Admin list: filter by status and by start/end date, newest first.
+     *
+     * @return Reservation[]
+     */
+    public function findByFilters(
+        ?ReservationStatus $status,
+        ?\DateTimeImmutable $from,
+        ?\DateTimeImmutable $to
+    ): array {
+        $qb = $this->createQueryBuilder('r')
+            ->innerJoin('r.user', 'u')->addSelect('u')
+            ->innerJoin('r.car', 'c')->addSelect('c')
+            ->leftJoin('r.payment', 'p')->addSelect('p')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC');
+
+        if ($status !== null) {
+            $qb->andWhere('r.status = :status')->setParameter('status', $status->value);
+        }
+        if ($from !== null) {
+            $qb->andWhere('r.startDate >= :from')->setParameter('from', $from, Types::DATE_IMMUTABLE);
+        }
+        if ($to !== null) {
+            $qb->andWhere('r.endDate <= :to')->setParameter('to', $to, Types::DATE_IMMUTABLE);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Dashboard: number of active reservations, i.e. still pending or confirmed
+     * (not cancelled, not completed).
+     */
+    public function countActive(): int
+    {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(r.id)')
+            ->andWhere('r.status IN (:statuses)')
+            ->setParameter('statuses', [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value])
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Dashboard: the most recent reservations, with their client and car loaded in the same query.
+     *
+     * @return Reservation[]
+     */
+    public function findLatest(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('r')
+            ->innerJoin('r.user', 'u')->addSelect('u')
+            ->innerJoin('r.car', 'c')->addSelect('c')
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }
