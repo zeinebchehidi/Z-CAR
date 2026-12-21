@@ -15,8 +15,8 @@ class RegistrationFormType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('firstName', null, ['label' => 'First name'])
-            ->add('lastName', null, ['label' => 'Last name'])
+            ->add('firstName', null, ['label' => 'First name', 'empty_data' => ''])
+            ->add('lastName', null, ['label' => 'Last name', 'empty_data' => ''])
             ->add('email')
             ->add('plainPassword', PasswordType::class, [
                 'label' => 'Password',

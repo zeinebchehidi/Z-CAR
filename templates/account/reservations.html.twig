@@ -1,0 +1,72 @@
+{% extends 'account/_layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}My reservations - Car Rental{% endblock %}
+
+{% block account_content %}
+    <h1 class="h3 mb-3">My reservations</h1>
+
+    {% if reservations is empty %}
+        <div class="alert alert-light border">
+            You have no reservations yet. <a href="{{ path('app_car_index') }}">Browse the cars</a> to book one.
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Car</th>
+                        <th>Dates</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Payment</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        {% set payment = reservation.payment %}
+                        <tr>
+                            <td>{{ reservation.id }}</td>
+                            <td><a href="{{ path('app_car_show', { id: reservation.car.id }) }}">{{ reservation.car.brand }} {{ reservation.car.model }}</a></td>
+                            <td class="text-nowrap">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</td>
+                            <td class="text-end text-nowrap">{{ ui.price(reservation.totalPrice) }}</td>
+                            <td class="text-center">{{ ui.status_badge(reservation.status) }}</td>
+                            <td class="text-center">
+                                {% if payment %}
+                                    {{ ui.status_badge(payment.status) }}
+                                    {% if payment.method %}<div class="small text-muted">{{ payment.method.value|capitalize }}</div>{% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {# Buttons are shown only when allowed; the controller checks the same rules again. #}
+                                <div class="d-flex flex-column gap-1 text-nowrap">
+                                    {% if client.canPay(reservation) %}
+                                        <form method="post" action="{{ path('app_account_reservation_pay', { id: reservation.id, method: 'card' }) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('pay' ~ reservation.id) }}">
+                                            <button class="w-100 btn btn-sm btn-success"><i class="bi bi-credit-card"></i> Pay by card</button>
+                                        </form>
+                                        {% if payment.method is null %}
+                                            <form method="post" action="{{ path('app_account_reservation_pay', { id: reservation.id, method: 'cash' }) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('pay' ~ reservation.id) }}">
+                                                <button class="w-100 btn btn-sm btn-outline-success"><i class="bi bi-cash"></i> Pay cash at pickup</button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+                                    {% if client.canCancel(reservation) %}
+                                        <form method="post" action="{{ path('app_account_reservation_cancel', { id: reservation.id }) }}"
+                                              onsubmit="return confirm('Cancel reservation #{{ reservation.id }}?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+                                            <button class="w-100 btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Cancel</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

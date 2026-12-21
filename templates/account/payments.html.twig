@@ -1,0 +1,40 @@
+{% extends 'account/_layout.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}My payments - Car Rental{% endblock %}
+
+{% block account_content %}
+    <h1 class="h3 mb-3">My payments</h1>
+
+    {% if reservations is empty %}
+        <div class="alert alert-light border">No payments yet.</div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Reservation</th>
+                        <th>Car</th>
+                        <th class="text-end">Amount</th>
+                        <th>Method</th>
+                        <th class="text-center">Status</th>
+                        <th>Paid on</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations|filter(r => r.payment) %}
+                        {% set payment = reservation.payment %}
+                        <tr>
+                            <td>#{{ reservation.id }}</td>
+                            <td>{{ reservation.car.brand }} {{ reservation.car.model }}</td>
+                            <td class="text-end text-nowrap">{{ ui.price(payment.amount) }}</td>
+                            <td>{{ payment.method ? payment.method.value|capitalize : '—' }}</td>
+                            <td class="text-center">{{ ui.status_badge(payment.status) }}</td>
+                            <td>{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '—' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+{% endblock %}

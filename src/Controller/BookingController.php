@@ -48,8 +48,7 @@ class BookingController extends AbstractController
                 $bookingService->book($user, $car, $start, $end);
                 $this->addFlash('success', 'Your booking is saved. You can now pay for it from your reservations.');
 
-                // Step 6 will redirect to /account/reservations instead.
-                return $this->redirectToRoute('app_car_show', ['id' => $car->getId()]);
+                return $this->redirectToRoute('app_account_reservations');
             } else {
                 // "Check price": show the summary with the price computed on the server.
                 $days = $priceCalculator->countDays($start, $end);

@@ -21,8 +21,8 @@ update it before every push.** Keep entries short; newest first in each log.
 | 3. Auth (register, login, roles) | ✅ done (branch `hedi`) |
 | 4. Public catalogue | ✅ done (branch `hedi`), tested with the fixtures |
 | 5. Booking flow | ✅ done (Hedi) |
-| 6. Client area | ⏳ next (Hedi) |
-| 7. Reviews | ⬜ (Hedi) |
+| 6. Client area | ✅ done (Hedi) |
+| 7. Reviews | ⏳ next (Hedi) |
 | 8. Admin area | ✅ done (Zeineb): categories, cars, users, reservations, payments, reviews, dashboard |
 | 9. Fixtures + README | ✅ done (Zeineb) |
 
@@ -51,6 +51,11 @@ Format: `ClassName::method(args)` — what it does — owner.
 - Routes: `app_car_index` (`/cars`), `app_car_show` (`/cars/{id}`), `app_booking_new` (`/cars/{id}/book`).
   `car/_card.html.twig` takes `car` and optional `rating`.
 - Twig: `{{ ui.price(amount) }}` from `_macros.html.twig` formats every price (`105,000 DT`). Use it everywhere.
+- `ClientReservationService::canCancel/cancel(reservation)` — rule 6 (start in the future; a paid one is refunded via
+  `PaymentService::refund`) — `canPay/pay(reservation, PaymentMethod)` — rule 5 (card = paid + confirmed, cash stays pending) — Hedi
+- `ReservationRepository::findByUser(user)` — client's reservations with car + payment, one query — Hedi
+- Routes: `app_account_reservations`, `app_account_reservation_cancel` / `_pay` (POST, CSRF), `app_account_payments`,
+  `app_account_profile`. Other people's reservation ids return 404 (rule 8).
 - `ReservationStatusService` — `canConfirm/canCancel/canComplete(reservation)`, `confirm/cancel/complete(reservation)` — Zeineb
 - `PaymentService` — `canValidateCash/canRefund(payment)`, `validateCash(payment)`, `refund(payment)` — Zeineb
 - `DashboardStatsService`, `ReviewModerationService` — admin dashboard and review approve/delete — Zeineb
@@ -74,7 +79,8 @@ Format: `ClassName::method(args)` — what it does — owner.
   DECIMAL(10,2), which is enough for rental prices (no millimes needed).
 - **Turbo is disabled** (`assets/controllers.json` → `turbo-core.enabled: false`): plain page loads and form posts,
   easier to explain, and a form can re-render with 200 (the booking price summary needs that).
-- After confirming a booking, the client is redirected to the car page for now; step 6 switches it to `/account/reservations`.
+- After confirming a booking, the client is redirected to `/account/reservations` to pay.
+- The profile page edits name, phone and license only: the email is the login, and there is no password change.
 - Admin pages: controllers in `src/Controller/Admin/` with `#[IsGranted('ROLE_ADMIN')]` on the class, templates in
   `templates/admin/<entity>/` extending `admin/base.html.twig`. URLs are plural to match the sidebar
   (`/admin/categories`), route names are `admin_<entity>_<action>` (e.g. `admin_category_index`).
@@ -100,6 +106,6 @@ Questions, heads-ups, requests for the other person. Remove when resolved.
 - (Hedi) Prices are now in dinars. The fixture prices (30–200) were euro-like; realistic Tunisian rates are
   roughly 80–400 DT/day, could you raise them? Also, `addReservation()` could use `PriceCalculator::calculateTotal()`
   instead of computing the total itself, so rule 3 lives in one place.
-- (Hedi) Rule 6: `ReservationStatusService::cancel()` only changes the status, so a cancelled reservation that was
-  paid keeps a `paid` payment. For step 6 I'll make `cancel()` also refund a paid payment (via `PaymentService::refund`),
-  which fixes the admin cancel too. OK with you?
+- (Hedi) Rule 6: client cancel now refunds a paid payment (`ClientReservationService`, I didn't touch your files).
+  The admin cancel (`ReservationStatusService::cancel`) still leaves a paid payment `paid`; you could call
+  `PaymentService::refund()` there when the payment is paid, same as I do.

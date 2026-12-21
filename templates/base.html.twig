@@ -28,8 +28,8 @@
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" href="{{ path('app_car_index') }}">Cars</a></li>
                         {% if is_granted('ROLE_USER') %}
-                            <li class="nav-item"><a class="nav-link" href="/account/reservations">My reservations</a></li>
-                            <li class="nav-item"><a class="nav-link" href="/account/payments">My payments</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ path('app_account_reservations') }}">My reservations</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ path('app_account_payments') }}">My payments</a></li>
                         {% endif %}
                         {% if is_granted('ROLE_ADMIN') %}
                             <li class="nav-item"><a class="nav-link text-warning" href="/admin">Admin</a></li>
@@ -37,7 +37,7 @@
                     </ul>
                     <ul class="navbar-nav">
                         {% if app.user %}
-                            <li class="nav-item"><a class="nav-link" href="/account/profile">{{ app.user.userIdentifier }}</a></li>
+                            <li class="nav-item"><a class="nav-link" href="{{ path('app_account_profile') }}">{{ app.user.userIdentifier }}</a></li>
                             <li class="nav-item"><a class="nav-link" href="{{ path('app_logout') }}">Log out</a></li>
                         {% else %}
                             <li class="nav-item"><a class="nav-link" href="{{ path('app_login') }}">Log in</a></li>

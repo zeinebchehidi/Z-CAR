@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Car;
 use App\Entity\Reservation;
+use App\Entity\User;
 use App\Enum\ReservationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Types\Types;
@@ -104,6 +105,23 @@ class ReservationRepository extends ServiceEntityRepository
             ->orderBy('r.createdAt', 'DESC')
             ->addOrderBy('r.id', 'DESC')
             ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Client area: one client's reservations with their car and payment (one query), newest first.
+     *
+     * @return Reservation[]
+     */
+    public function findByUser(User $user): array
+    {
+        return $this->createQueryBuilder('r')
+            ->innerJoin('r.car', 'c')->addSelect('c')
+            ->leftJoin('r.payment', 'p')->addSelect('p')
+            ->andWhere('r.user = :user')->setParameter('user', $user)
+            ->orderBy('r.createdAt', 'DESC')
+            ->addOrderBy('r.id', 'DESC')
             ->getQuery()
             ->getResult();
     }
