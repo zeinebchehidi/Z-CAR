@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
+
+{% block title %}Book {{ car.brand }} {{ car.model }} - Car Rental{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_car_index') }}">Cars</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_car_show', { id: car.id }) }}">{{ car.brand }} {{ car.model }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Book</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        {# Left: the car being booked #}
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <img src="{{ car.image ? asset('uploads/cars/' ~ car.image) : asset('images/car-placeholder.png') }}"
+                     class="card-img-top car-card-img" alt="{{ car.brand }} {{ car.model }}">
+                <div class="card-body">
+                    <h1 class="h4 mb-1">{{ car.brand }} {{ car.model }} <span class="text-muted fw-normal">· {{ car.year }}</span></h1>
+                    <p class="text-muted mb-2">{{ car.category.name }} · {{ car.fuelType.value|capitalize }} · {{ car.transmission.value|capitalize }} · {{ car.seats }} seats</p>
+                    <p class="mb-0"><span class="fs-5 fw-bold">{{ ui.price(car.pricePerDay) }}</span> <span class="text-muted">/ day</span></p>
+                </div>
+            </div>
+        </div>
+
+        {# Right: dates, then price summary and confirmation #}
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h4 mb-3"><i class="bi bi-calendar-check text-primary"></i> Choose your dates</h2>
+
+                    {{ form_start(form) }}
+                        {{ form_errors(form) }}
+
+                        {# Once the price is shown, the dates are locked so the client confirms exactly what they saw. #}
+                        {% set locked = total is not null %}
+                        <div class="row">
+                            <div class="col-sm-6">{{ form_row(form.startDate, { attr: { min: 'now'|date('Y-m-d'), readonly: locked } }) }}</div>
+                            <div class="col-sm-6">{{ form_row(form.endDate, { attr: { min: 'now'|date('Y-m-d'), readonly: locked } }) }}</div>
+                        </div>
+
+                        {% if total is null %}
+                            <div class="d-grid">
+                                {{ form_widget(form.check, { attr: { class: 'btn btn-outline-primary btn-lg' } }) }}
+                            </div>
+                            {% do form.confirm.setRendered %}
+                        {% else %}
+                            <div class="bg-light rounded-3 p-3 mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>{{ days }} day{{ days == 1 ? '' : 's' }} × {{ ui.price(car.pricePerDay) }}</span>
+                                    <span class="fs-4 fw-bold">{{ ui.price(total) }}</span>
+                                </div>
+                                <p class="text-muted small mb-0">
+                                    From {{ form.vars.value.startDate|date('d/m/Y') }} to {{ form.vars.value.endDate|date('d/m/Y') }}, both days included.
+                                    You will pay by card or cash after confirming.
+                                </p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                {{ form_widget(form.confirm, { attr: { class: 'btn btn-primary btn-lg flex-grow-1' } }) }}
+                                <a href="{{ path('app_booking_new', { id: car.id }) }}" class="btn btn-outline-secondary btn-lg">Change dates</a>
+                            </div>
+                            {% do form.check.setRendered %}
+                        {% endif %}
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -41,12 +41,12 @@ class CarSearchType extends AbstractType
                 'placeholder' => 'Any',
             ])
             ->add('minPrice', NumberType::class, [
-                'label' => 'Min € / day',
+                'label' => 'Min DT / day',
                 'required' => false,
                 'constraints' => [new Assert\PositiveOrZero()],
             ])
             ->add('maxPrice', NumberType::class, [
-                'label' => 'Max € / day',
+                'label' => 'Max DT / day',
                 'required' => false,
                 'constraints' => [new Assert\PositiveOrZero()],
             ])

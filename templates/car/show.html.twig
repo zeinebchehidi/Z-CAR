@@ -38,16 +38,16 @@
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
                 <div class="card-body">
-                    <p class="mb-1"><span class="display-6 fw-bold">€{{ car.pricePerDay|number_format(2) }}</span> <span class="text-muted">/ day</span></p>
+                    <p class="mb-1"><span class="fs-2 fw-bold">{{ ui.price(car.pricePerDay) }}</span> <span class="text-muted">/ day</span></p>
                     <p class="mb-3">
                         {{ ui.stars(averageRating) }}
                         {% if reviews is not empty %}<span class="text-muted small">({{ reviews|length }} review{{ reviews|length == 1 ? '' : 's' }})</span>{% endif %}
                     </p>
 
                     {% if car.available %}
-                        {# The booking page (step 5) is login-protected: visitors are sent to the login page first. #}
+                        {# Login-protected: visitors are sent to the login page first. Dates from the /cars filters are passed along. #}
                         <div class="d-grid">
-                            <a href="/cars/{{ car.id }}/book" class="btn btn-primary btn-lg"><i class="bi bi-calendar-check"></i> Book now</a>
+                            <a href="{{ path('app_booking_new', { id: car.id, start: app.request.query.get('start'), end: app.request.query.get('end') }) }}" class="btn btn-primary btn-lg"><i class="bi bi-calendar-check"></i> Book now</a>
                         </div>
                         {% if not app.user %}
                             <p class="text-muted small text-center mt-2 mb-0">You will be asked to log in.</p>

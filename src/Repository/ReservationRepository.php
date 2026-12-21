@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Entity\Car;
 use App\Entity\Reservation;
 use App\Enum\ReservationStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -36,5 +37,13 @@ class ReservationRepository extends ServiceEntityRepository
             ->setParameter('end', $end, Types::DATE_IMMUTABLE)
             ->getQuery()
             ->getSingleColumnResult();
+    }
+
+    /**
+     * Business rule 1 for one car: it must be marked available AND not already booked for [start, end].
+     */
+    public function isCarAvailable(Car $car, \DateTimeImmutable $start, \DateTimeImmutable $end): bool
+    {
+        return $car->isAvailable() && !in_array($car->getId(), $this->findBookedCarIds($start, $end));
     }
 }

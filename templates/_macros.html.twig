@@ -26,3 +26,6 @@
         </span>
     {% endif %}
 {% endmacro %}
+
+{# Prices are in Tunisian dinars, e.g. 1250.5 → "1 250,500 DT" (3 decimals = millimes, the local convention). #}
+{% macro price(amount) %}{{ amount|number_format(3, ',', ' ') }} DT{% endmacro %}
