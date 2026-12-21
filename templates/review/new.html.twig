@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Review {{ car.brand }} {{ car.model }} - Car Rental{% endblock %}
+
+{% block body %}
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_car_index') }}">Cars</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_car_show', { id: car.id }) }}">{{ car.brand }} {{ car.model }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Review</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h4 mb-1"><i class="bi bi-star text-warning"></i> Review the {{ car.brand }} {{ car.model }}</h1>
+                    <p class="text-muted">Your review is shown on the car page after an admin approves it.</p>
+                    {{ form_start(form) }}
+                        {{ form_row(form.rating) }}
+                        {{ form_row(form.comment) }}
+                        <button class="btn btn-primary"><i class="bi bi-send"></i> Send review</button>
+                        <a href="{{ path('app_car_show', { id: car.id }) }}" class="btn btn-link">Cancel</a>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

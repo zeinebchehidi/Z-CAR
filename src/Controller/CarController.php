@@ -3,9 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\Car;
+use App\Entity\User;
 use App\Form\CarSearchType;
 use App\Repository\CarRepository;
 use App\Repository\ReviewRepository;
+use App\Service\ReviewService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,8 +32,9 @@ class CarController extends AbstractController
     }
 
     #[Route('/cars/{id}', name: 'app_car_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(Car $car, ReviewRepository $reviewRepository): Response
+    public function show(Car $car, ReviewRepository $reviewRepository, ReviewService $reviewService): Response
     {
+        $user = $this->getUser();
         $reviews = $reviewRepository->findBy(['car' => $car, 'isApproved' => true], ['createdAt' => 'DESC']);
         $average = $reviews
             ? array_sum(array_map(fn ($review) => $review->getRating(), $reviews)) / count($reviews)
@@ -41,6 +44,9 @@ class CarController extends AbstractController
             'car' => $car,
             'reviews' => $reviews,
             'averageRating' => $average,
+            // Rule 7: "Write a review" button, and the client's own review while it waits for approval.
+            'canReview' => $user instanceof User && $reviewService->canReview($user, $car),
+            'myReview' => $user ? $reviewRepository->findOneBy(['user' => $user, 'car' => $car]) : null,
         ]);
     }
 }

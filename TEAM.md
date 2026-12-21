@@ -22,7 +22,7 @@ update it before every push.** Keep entries short; newest first in each log.
 | 4. Public catalogue | ✅ done (branch `hedi`), tested with the fixtures |
 | 5. Booking flow | ✅ done (Hedi) |
 | 6. Client area | ✅ done (Hedi) |
-| 7. Reviews | ⏳ next (Hedi) |
+| 7. Reviews | ✅ done (Hedi) |
 | 8. Admin area | ✅ done (Zeineb): categories, cars, users, reservations, payments, reviews, dashboard |
 | 9. Fixtures + README | ✅ done (Zeineb) |
 
@@ -56,6 +56,8 @@ Format: `ClassName::method(args)` — what it does — owner.
 - `ReservationRepository::findByUser(user)` — client's reservations with car + payment, one query — Hedi
 - Routes: `app_account_reservations`, `app_account_reservation_cancel` / `_pay` (POST, CSRF), `app_account_payments`,
   `app_account_profile`. Other people's reservation ids return 404 (rule 8).
+- `ReviewService::canReview(user, car)` / `create(user, car, review)` — rule 7: completed rental of that car,
+  one review per car, saved unapproved — Hedi. Route `app_review_new` (`/cars/{id}/review`).
 - `ReservationStatusService` — `canConfirm/canCancel/canComplete(reservation)`, `confirm/cancel/complete(reservation)` — Zeineb
 - `PaymentService` — `canValidateCash/canRefund(payment)`, `validateCash(payment)`, `refund(payment)` — Zeineb
 - `DashboardStatsService`, `ReviewModerationService` — admin dashboard and review approve/delete — Zeineb
