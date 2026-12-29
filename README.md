@@ -11,6 +11,12 @@ Stack: Symfony 7.4, Doctrine ORM, Twig, Symfony Forms, Bootstrap 5 (CDN). No Eas
 
 - Registration, login and logout
 - Car catalogue with filters, car details page, featured cars
+- Booking: the total is the number of days times the daily price, and a car cannot be booked twice for the same dates
+- Payment by card (simulated) or cash
+- "My reservations" and "My payments"; cancelling a paid reservation refunds the payment
+- Reviews: one per client and car, within 30 days after a completed rental, and shown on the site only after an admin approves them
+- Profile page (phone and driver licence; the email and password cannot be changed there)
+
 
 **Admin area** (`/admin`, `ROLE_ADMIN` only)
 
@@ -131,11 +137,14 @@ All action buttons (confirm, cancel, refund, approve, delete...) are POST forms 
 
 - **Reservation**: `Pending` → `Confirmed` or `Cancelled`; `Confirmed` → `Completed` or `Cancelled`.
   `Cancelled` and `Completed` are final.
+  Cancelling a reservation whose payment is `Paid` (by the client or by an admin) refunds the payment.
 - **Payment**:
   - *Validate cash*: a pending **cash** payment becomes `Paid`, and its reservation becomes `Confirmed`.
   - *Refund*: a `Paid` payment becomes `Refunded`, and its reservation becomes `Cancelled`.
     A payment of a completed reservation cannot be refunded.
-- **Review**: hidden on the site until an admin approves it. Only approved reviews count in a car's average rating.
+- **Review**: a client can review a car only after a `Completed` rental of it, and only once per car.
+  A review is hidden on the site until an admin approves it. Only approved reviews count in a car's average rating.
+    The review must be written within 30 days after the end of the rental.
 - **Revenue** (dashboard): sum of the `Paid` payments only. Pending and refunded payments are not counted.
 
 ## Project structure
