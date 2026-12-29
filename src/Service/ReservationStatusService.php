@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Reservation;
+use App\Enum\PaymentStatus;
 use App\Enum\ReservationStatus;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -10,7 +11,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Business rules for the reservation status: which transitions are allowed, and applying them.
  * Allowed: Pending -> Confirmed | Cancelled, Confirmed -> Completed | Cancelled.
  * Cancelled and Completed are final.
- * Refunding the payment on cancel is NOT handled here yet (payments step).
+ * Cancelling a reservation whose payment is Paid also marks the payment as Refunded (rule 6).
  */
 class ReservationStatusService
 {
@@ -64,6 +65,14 @@ class ReservationStatusService
         }
 
         $reservation->setStatus(ReservationStatus::Cancelled);
+
+        // Rule 6: a reservation that was already paid is refunded when it is cancelled.
+        // (PaymentService is not used here: it already depends on this service.)
+        $payment = $reservation->getPayment();
+        if (null !== $payment && PaymentStatus::Paid === $payment->getStatus()) {
+            $payment->setStatus(PaymentStatus::Refunded);
+        }
+
         $this->entityManager->flush();
     }
 
