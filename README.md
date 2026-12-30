@@ -136,6 +136,7 @@ All action buttons (confirm, cancel, refund, approve, delete...) are POST forms 
 ### Status rules
 
 - **Reservation**: `Pending` → `Confirmed` or `Cancelled`; `Confirmed` → `Completed` or `Cancelled`.
+  Only a paid reservation that has started can be completed.
   `Cancelled` and `Completed` are final.
   Cancelling a reservation whose payment is `Paid` (by the client or by an admin) refunds the payment.
 - **Payment**:

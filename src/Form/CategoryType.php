@@ -13,7 +13,8 @@ class CategoryType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('name')
+            // empty_data '': an emptied field reaches NotBlank instead of crashing the non-nullable setter.
+            ->add('name', null, ['empty_data' => ''])
             ->add('description', TextareaType::class, [
                 'required' => false,
                 'attr' => ['rows' => 3],

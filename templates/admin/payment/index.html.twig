@@ -55,7 +55,7 @@
                             <div class="small text-muted">{{ payment.reservation.user.email }}</div>
                         </td>
                         <td>{{ payment.reservation.car.brand }} {{ payment.reservation.car.model }}</td>
-                        <td class="text-end fw-semibold">€{{ payment.amount|number_format(2) }}</td>
+                        <td class="text-end fw-semibold">{{ ui.price(payment.amount) }}</td>
                         <td>{{ payment.method ? payment.method.value|capitalize : '—' }}</td>
                         <td class="text-center">{{ ui.status_badge(payment.status) }}</td>
                         <td class="small">{{ payment.paidAt ? payment.paidAt|date('d/m/Y H:i') : '—' }}</td>

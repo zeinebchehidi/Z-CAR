@@ -20,7 +20,7 @@
                 <ul class="list-group list-group-flush">
                     <li class="list-group-item d-flex justify-content-between">
                         <span class="text-muted">Amount</span>
-                        <span class="fw-semibold">€{{ payment.amount|number_format(2) }}</span>
+                        <span class="fw-semibold">{{ ui.price(payment.amount) }}</span>
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                         <span class="text-muted">Method</span>
@@ -70,7 +70,7 @@
                     </li>
                     <li class="list-group-item d-flex justify-content-between">
                         <span class="text-muted">Total price</span>
-                        <span class="fw-semibold">€{{ reservation.totalPrice|number_format(2) }}</span>
+                        <span class="fw-semibold">{{ ui.price(reservation.totalPrice) }}</span>
                     </li>
                 </ul>
             </div>

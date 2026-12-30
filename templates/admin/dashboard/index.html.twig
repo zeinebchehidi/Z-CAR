@@ -37,7 +37,7 @@
                     <i class="bi bi-cash-stack fs-1 text-success"></i>
                     <div>
                         <div class="text-muted small">Revenue</div>
-                        <div class="fs-3 fw-semibold">€{{ stats.revenue|number_format(2) }}</div>
+                        <div class="fs-3 fw-semibold">{{ ui.price(stats.revenue) }}</div>
                         <div class="text-muted small">paid payments only</div>
                     </div>
                 </div>
@@ -90,7 +90,7 @@
                                 <td><a href="{{ path('admin_reservation_show', {id: reservation.id}) }}">#{{ reservation.id }}</a></td>
                                 <td>{{ reservation.user.fullName }}</td>
                                 <td>{{ reservation.car.brand }} {{ reservation.car.model }}</td>
-                                <td class="text-end">€{{ reservation.totalPrice|number_format(2) }}</td>
+                                <td class="text-end">{{ ui.price(reservation.totalPrice) }}</td>
                                 <td class="text-center">{{ ui.status_badge(reservation.status) }}</td>
                             </tr>
                         {% else %}

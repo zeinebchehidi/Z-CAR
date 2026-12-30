@@ -26,7 +26,7 @@
                         <dd class="col-sm-8">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</dd>
 
                         <dt class="col-sm-4">Total price</dt>
-                        <dd class="col-sm-8 fw-semibold">€{{ reservation.totalPrice|number_format(2) }}</dd>
+                        <dd class="col-sm-8 fw-semibold">{{ ui.price(reservation.totalPrice) }}</dd>
 
                         <dt class="col-sm-4">Status</dt>
                         <dd class="col-sm-8">{{ ui.status_badge(reservation.status) }}</dd>
@@ -48,7 +48,7 @@
                             <dd class="col-7">{{ ui.status_badge(reservation.payment.status) }}</dd>
 
                             <dt class="col-5">Amount</dt>
-                            <dd class="col-7">€{{ reservation.payment.amount|number_format(2) }}</dd>
+                            <dd class="col-7">{{ ui.price(reservation.payment.amount) }}</dd>
 
                             <dt class="col-5">Method</dt>
                             <dd class="col-7">{{ reservation.payment.method ? reservation.payment.method.value|capitalize : '—' }}</dd>

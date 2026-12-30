@@ -25,11 +25,13 @@ class CarType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('brand')
-            ->add('model')
+            // empty_data '': an emptied field reaches NotBlank instead of crashing the non-nullable setter.
+            ->add('brand', null, ['empty_data' => ''])
+            ->add('model', null, ['empty_data' => ''])
             ->add('year', IntegerType::class)
             ->add('plateNumber', null, [
                 'label' => 'Plate number',
+                'empty_data' => '',
             ])
             ->add('category', EntityType::class, [
                 'class' => Category::class,
@@ -37,8 +39,8 @@ class CarType extends AbstractType
                 'placeholder' => 'Choose a category',
             ])
             ->add('pricePerDay', MoneyType::class, [
-                'label' => 'Price per day',
-                'currency' => 'EUR',
+                'label' => 'Price per day (DT)',
+                'currency' => false,
                 'input' => 'string', // the entity stores decimals as strings
             ])
             ->add('fuelType', EnumType::class, [

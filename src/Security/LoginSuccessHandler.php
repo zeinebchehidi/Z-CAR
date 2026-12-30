@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Util\TargetPathTrait;
 /**
  * Where to go after a successful login:
  * - back to the protected page the user wanted, if there was one;
- * - otherwise an admin goes to the admin area and a client goes to the home page.
+ * - otherwise an admin goes to the dashboard and a client goes to the home page.
  */
 class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
 {
@@ -33,8 +33,7 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         }
 
         if (\in_array('ROLE_ADMIN', $token->getRoleNames(), true)) {
-            // Switch to 'admin_dashboard' once the dashboard (step 8g) exists.
-            return new RedirectResponse($this->router->generate('admin_reservation_index'));
+            return new RedirectResponse($this->router->generate('admin_dashboard'));
         }
 
         return new RedirectResponse($this->router->generate('app_home'));

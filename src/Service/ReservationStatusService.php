@@ -29,9 +29,12 @@ class ReservationStatusService
         return \in_array($reservation->getStatus(), [ReservationStatus::Pending, ReservationStatus::Confirmed], true);
     }
 
+    /** The rental must have started and be paid: a payment can no longer be validated once completed. */
     public function canComplete(Reservation $reservation): bool
     {
-        return ReservationStatus::Confirmed === $reservation->getStatus();
+        return ReservationStatus::Confirmed === $reservation->getStatus()
+            && PaymentStatus::Paid === $reservation->getPayment()?->getStatus()
+            && $reservation->getStartDate() <= new \DateTimeImmutable('today');
     }
 
     /**
@@ -79,7 +82,7 @@ class ReservationStatusService
     public function complete(Reservation $reservation): void
     {
         if (!$this->canComplete($reservation)) {
-            throw new \DomainException('Only a confirmed reservation can be marked as completed.');
+            throw new \DomainException('Only a confirmed and paid reservation that has started can be marked as completed.');
         }
 
         $reservation->setStatus(ReservationStatus::Completed);

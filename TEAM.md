@@ -108,6 +108,9 @@ Questions, heads-ups, requests for the other person. Remove when resolved.
 - (Hedi) Prices are now in dinars. The fixture prices (30–200) were euro-like; realistic Tunisian rates are
   roughly 80–400 DT/day, could you raise them? Also, `addReservation()` could use `PriceCalculator::calculateTotal()`
   instead of computing the total itself, so rule 3 lives in one place.
-- (Hedi) Rule 6: client cancel now refunds a paid payment (`ClientReservationService`, I didn't touch your files).
-  The admin cancel (`ReservationStatusService::cancel`) still leaves a paid payment `paid`; you could call
-  `PaymentService::refund()` there when the payment is paid, same as I do.
+- (Hedi) I fixed four things in your admin area:
+  - Blank required fields showed a 500 error when editing a car, user or category; now a validation message.
+    For this, five `Car` setters (year, pricePerDay, fuelType, transmission, seats) accept null. **No migration needed.**
+  - Admin prices use `ui.price()` (DT instead of €).
+  - `ReservationStatusService::canComplete()` also needs a paid payment and a start date of today or earlier.
+  - Admins land on the dashboard after login.

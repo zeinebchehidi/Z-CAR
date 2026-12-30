@@ -1,4 +1,5 @@
 {% extends 'admin/base.html.twig' %}
+{% import '_macros.html.twig' as ui %}
 
 {% block title %}Cars · Admin{% endblock %}
 
@@ -39,7 +40,7 @@
                         <td><code>{{ car.plateNumber }}</code></td>
                         <td>{{ car.category.name }}</td>
                         <td class="small">{{ car.fuelType.value|capitalize }} · {{ car.transmission.value|capitalize }}</td>
-                        <td class="text-end fw-semibold">€{{ car.pricePerDay|number_format(2) }}</td>
+                        <td class="text-end fw-semibold">{{ ui.price(car.pricePerDay) }}</td>
                         <td class="text-center">
                             {% if car.isAvailable %}
                                 <span class="badge rounded-pill text-bg-success">Available</span>

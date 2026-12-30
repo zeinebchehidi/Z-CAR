@@ -61,7 +61,7 @@
                             <div class="small text-muted"><code>{{ reservation.car.plateNumber }}</code></div>
                         </td>
                         <td class="small">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</td>
-                        <td class="text-end fw-semibold">€{{ reservation.totalPrice|number_format(2) }}</td>
+                        <td class="text-end fw-semibold">{{ ui.price(reservation.totalPrice) }}</td>
                         <td class="text-center">{{ ui.status_badge(reservation.status) }}</td>
                         <td class="text-end">
                             <div class="d-inline-flex gap-1">

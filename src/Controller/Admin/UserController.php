@@ -60,6 +60,11 @@ final class UserController extends AbstractController
             return $this->redirectToRoute('admin_user_index', [], Response::HTTP_SEE_OTHER);
         }
 
+        // Own account: drop the refused values, or an invalid email would reach the session and log the admin out.
+        if ($form->isSubmitted() && $isCurrentUser) {
+            $entityManager->refresh($user);
+        }
+
         return $this->render('admin/user/edit.html.twig', [
             'user' => $user,
             'form' => $form,

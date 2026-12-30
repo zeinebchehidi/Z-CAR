@@ -130,7 +130,7 @@ class Car
         return $this->year;
     }
 
-    public function setYear(int $year): static
+    public function setYear(?int $year): static
     {
         $this->year = $year;
 
@@ -154,7 +154,7 @@ class Car
         return $this->pricePerDay;
     }
 
-    public function setPricePerDay(string $pricePerDay): static
+    public function setPricePerDay(?string $pricePerDay): static
     {
         $this->pricePerDay = $pricePerDay;
 
@@ -166,7 +166,7 @@ class Car
         return $this->fuelType;
     }
 
-    public function setFuelType(FuelType $fuelType): static
+    public function setFuelType(?FuelType $fuelType): static
     {
         $this->fuelType = $fuelType;
 
@@ -178,7 +178,7 @@ class Car
         return $this->transmission;
     }
 
-    public function setTransmission(Transmission $transmission): static
+    public function setTransmission(?Transmission $transmission): static
     {
         $this->transmission = $transmission;
 
@@ -190,7 +190,7 @@ class Car
         return $this->seats;
     }
 
-    public function setSeats(int $seats): static
+    public function setSeats(?int $seats): static
     {
         $this->seats = $seats;
 

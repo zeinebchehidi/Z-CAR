@@ -50,7 +50,7 @@
                         <tr>
                             <td>{{ reservation.car.brand }} {{ reservation.car.model }}</td>
                             <td class="small">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</td>
-                            <td class="text-end">€{{ reservation.totalPrice|number_format(2) }}</td>
+                            <td class="text-end">{{ ui.price(reservation.totalPrice) }}</td>
                             <td class="text-center">{{ ui.status_badge(reservation.status) }}</td>
                             <td class="text-center">{{ reservation.payment ? ui.status_badge(reservation.payment.status) : '—' }}</td>
                         </tr>
