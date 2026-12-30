@@ -12,7 +12,8 @@
         </div>
     {% else %}
         <div class="table-responsive">
-            <table class="table align-middle">
+            {# Below 1200px the rows become cards (.table-cards in app.css), so the buttons stay visible. #}
+            <table class="table align-middle table-cards">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -28,18 +29,20 @@
                     {% for reservation in reservations %}
                         {% set payment = reservation.payment %}
                         <tr>
-                            <td>{{ reservation.id }}</td>
-                            <td><a href="{{ path('app_car_show', { id: reservation.car.id }) }}">{{ reservation.car.brand }} {{ reservation.car.model }}</a></td>
-                            <td class="text-nowrap">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</td>
-                            <td class="text-end text-nowrap">{{ ui.price(reservation.totalPrice) }}</td>
-                            <td class="text-center">{{ ui.status_badge(reservation.status) }}</td>
-                            <td class="text-center">
+                            <td data-label="Reservation">{{ reservation.id }}</td>
+                            <td data-label="Car"><a href="{{ path('app_car_show', { id: reservation.car.id }) }}">{{ reservation.car.brand }} {{ reservation.car.model }}</a></td>
+                            <td data-label="Dates" class="text-nowrap">{{ reservation.startDate|date('d/m/Y') }} → {{ reservation.endDate|date('d/m/Y') }}</td>
+                            <td data-label="Total" class="text-end text-nowrap">{{ ui.price(reservation.totalPrice) }}</td>
+                            <td data-label="Status" class="text-center">{{ ui.status_badge(reservation.status) }}</td>
+                            <td data-label="Payment" class="text-center">
                                 {% if payment %}
-                                    {{ ui.status_badge(payment.status) }}
-                                    {% if payment.method %}<div class="small text-muted">{{ payment.method.value|capitalize }}</div>{% endif %}
+                                    <div>
+                                        {{ ui.status_badge(payment.status) }}
+                                        {% if payment.method %}<div class="small text-muted">{{ payment.method.value|capitalize }}</div>{% endif %}
+                                    </div>
                                 {% endif %}
                             </td>
-                            <td>
+                            <td class="cell-actions">
                                 {# Buttons are shown only when allowed; the controller checks the same rules again. #}
                                 <div class="d-flex flex-column gap-1 text-nowrap">
                                     {% if client.canPay(reservation) %}
@@ -60,6 +63,8 @@
                                             <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
                                             <button class="w-100 btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Cancel</button>
                                         </form>
+                                    {% elseif reservation.status.value in ['pending', 'confirmed'] %}
+                                        <div class="small text-muted text-wrap">Can't be cancelled from the pickup day onwards.</div>
                                     {% endif %}
                                 </div>
                             </td>

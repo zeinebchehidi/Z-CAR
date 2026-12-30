@@ -7,6 +7,47 @@
     object-fit: cover;
 }
 
+/* Rating stars: darker than Bootstrap's yellow, which is too faint on white (1.6:1, this is 5:1). */
+.stars {
+    color: #b45309;
+}
+
+/* Below 1200px a .table-cards table shows each row as a card: every cell gets its data-label in front. */
+@media (max-width: 1199.98px) {
+    .table-cards,
+    .table-cards tbody,
+    .table-cards tr {
+        display: block;
+    }
+    .table-cards thead {
+        display: none;
+    }
+    .table-cards tr {
+        margin-bottom: 1rem;
+        padding: .5rem;
+        background: #fff;
+        border: 1px solid var(--bs-border-color);
+        border-radius: .5rem;
+    }
+    .table-cards td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 1rem;
+        border: 0;
+    }
+    .table-cards td::before {
+        content: attr(data-label);
+        color: var(--bs-secondary-color);
+    }
+    .table-cards .cell-actions {
+        display: block;
+    }
+    .table-cards .btn {
+        min-height: 44px;
+    }
+}
+
 /* Admin sidebar fills the screen height on desktop. */
 @media (min-width: 992px) {
     .admin-sidebar {

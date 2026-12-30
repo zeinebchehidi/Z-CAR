@@ -21,11 +21,11 @@
         <span class="text-muted small">No reviews yet</span>
     {% else %}
         {% set full = rating|round %}
-        <span class="text-warning" title="{{ rating|number_format(1) }} / 5" aria-label="Rated {{ rating|number_format(1) }} out of 5">
+        <span class="stars" role="img" title="{{ rating|number_format(1) }} / 5" aria-label="Rated {{ rating|number_format(1) }} out of 5">
             {%- for i in 1..5 %}{{ i <= full ? '★' : '☆' }}{% endfor -%}
         </span>
     {% endif %}
 {% endmacro %}
 
-{# Prices are in Tunisian dinars, e.g. 1250.5 → "1 250,500 DT" (3 decimals = millimes, the local convention). #}
-{% macro price(amount) %}{{ amount|number_format(3, ',', ' ') }} DT{% endmacro %}
+{# Prices are in Tunisian dinars: "80.00" → "80 DT", "1250.50" → "1 250.50 DT" (decimals only when needed). #}
+{% macro price(amount) %}<span class="text-nowrap">{{ amount|number_format(amount|round == amount ? 0 : 2, '.', ' ') }} DT</span>{% endmacro %}

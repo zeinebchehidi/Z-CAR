@@ -18,37 +18,44 @@
     <div class="container-fluid">
         <div class="row">
             <nav class="col-lg-2 admin-sidebar bg-dark py-3" aria-label="Admin">
-                <ul class="nav nav-pills flex-column gap-1">
-                    {% for link in links %}
-                        {# Dashboard is only active on /admin itself, the others on their whole section. #}
-                        {% set active = link.url == '/admin'
-                            ? app.request.pathInfo in ['/admin', '/admin/']
-                            : app.request.pathInfo starts with link.url %}
+                {# Phones and tablets: the menu is folded behind this button. #}
+                <button type="button" class="btn btn-outline-light d-lg-none" data-bs-toggle="collapse" data-bs-target="#adminNav"
+                        aria-controls="adminNav" aria-expanded="false">
+                    <i class="bi bi-list"></i> Menu
+                </button>
+                <div class="collapse d-lg-block" id="adminNav">
+                    <ul class="nav nav-pills flex-column gap-1 mt-3 mt-lg-0">
+                        {% for link in links %}
+                            {# Dashboard is only active on /admin itself, the others on their whole section. #}
+                            {% set active = link.url == '/admin'
+                                ? app.request.pathInfo in ['/admin', '/admin/']
+                                : app.request.pathInfo starts with link.url %}
+                            <li class="nav-item">
+                                <a href="{{ link.url }}" class="nav-link d-flex align-items-center gap-2 {{ active ? 'active' : 'text-white-50' }}"
+                                   {% if active %}aria-current="page"{% endif %}>
+                                    <i class="bi bi-{{ link.icon }}"></i> {{ link.label }}
+                                    {% if link.count|default(0) > 0 %}
+                                        <span class="badge rounded-pill text-bg-warning ms-auto">{{ link.count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                    <hr class="border-secondary">
+                    <div class="px-3 pb-2 small text-white-50">{{ app.user.userIdentifier }}</div>
+                    <ul class="nav nav-pills flex-column gap-1">
                         <li class="nav-item">
-                            <a href="{{ link.url }}" class="nav-link d-flex align-items-center gap-2 {{ active ? 'active' : 'text-white-50' }}"
-                               {% if active %}aria-current="page"{% endif %}>
-                                <i class="bi bi-{{ link.icon }}"></i> {{ link.label }}
-                                {% if link.count|default(0) > 0 %}
-                                    <span class="badge rounded-pill text-bg-warning ms-auto">{{ link.count }}</span>
-                                {% endif %}
+                            <a href="{{ path('app_home') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
+                                <i class="bi bi-house"></i> View site
                             </a>
                         </li>
-                    {% endfor %}
-                </ul>
-                <hr class="border-secondary">
-                <div class="px-3 pb-2 small text-white-50">{{ app.user.userIdentifier }}</div>
-                <ul class="nav nav-pills flex-column gap-1">
-                    <li class="nav-item">
-                        <a href="{{ path('app_home') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
-                            <i class="bi bi-house"></i> View site
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ path('app_logout') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
-                            <i class="bi bi-box-arrow-right"></i> Log out
-                        </a>
-                    </li>
-                </ul>
+                        <li class="nav-item">
+                            <a href="{{ path('app_logout') }}" class="nav-link text-white-50 d-flex align-items-center gap-2">
+                                <i class="bi bi-box-arrow-right"></i> Log out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </nav>
             <main class="col-lg-10 p-4">
                 {{ include('_flashes.html.twig') }}

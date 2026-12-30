@@ -8,22 +8,30 @@
         <div class="col-lg-3">
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
-                    <h2 class="h5 mb-3"><i class="bi bi-funnel"></i> Filters</h2>
-                    {{ form_start(searchForm) }}
-                        {{ form_row(searchForm.category) }}
-                        {{ form_row(searchForm.fuelType) }}
-                        {{ form_row(searchForm.transmission) }}
-                        <div class="row g-2">
-                            <div class="col-6">{{ form_row(searchForm.minPrice) }}</div>
-                            <div class="col-6">{{ form_row(searchForm.maxPrice) }}</div>
-                        </div>
-                        {{ form_row(searchForm.start, { attr: { min: 'now'|date('Y-m-d') } }) }}
-                        {{ form_row(searchForm.end, { attr: { min: 'now'|date('Y-m-d') } }) }}
-                        <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Apply</button>
-                            <a href="{{ path('app_car_index') }}" class="btn btn-outline-secondary">Reset</a>
-                        </div>
-                    {{ form_end(searchForm) }}
+                    {# Phones: the filters are folded behind this button, so the cars show first. #}
+                    {% set active_filters = app.request.query.all|filter(v => v)|length %}
+                    <button type="button" class="btn btn-outline-primary w-100 d-lg-none" data-bs-toggle="collapse" data-bs-target="#filters"
+                            aria-controls="filters" aria-expanded="{{ searchForm.vars.valid ? 'false' : 'true' }}">
+                        <i class="bi bi-funnel"></i> Filters{% if active_filters %} ({{ active_filters }} active){% endif %}
+                    </button>
+                    <h2 class="h5 mb-3 d-none d-lg-block"><i class="bi bi-funnel"></i> Filters</h2>
+                    <div class="collapse d-lg-block {{ searchForm.vars.valid ? '' : 'show' }}" id="filters">
+                        {{ form_start(searchForm, { attr: { class: 'pt-3 pt-lg-0' } }) }}
+                            {{ form_row(searchForm.category) }}
+                            {{ form_row(searchForm.fuelType) }}
+                            {{ form_row(searchForm.transmission) }}
+                            <div class="row g-2">
+                                <div class="col-6">{{ form_row(searchForm.minPrice) }}</div>
+                                <div class="col-6">{{ form_row(searchForm.maxPrice) }}</div>
+                            </div>
+                            {{ form_row(searchForm.start, { attr: { min: 'now'|date('Y-m-d') } }) }}
+                            {{ form_row(searchForm.end, { attr: { min: 'now'|date('Y-m-d') } }) }}
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Apply</button>
+                                <a href="{{ path('app_car_index') }}" class="btn btn-outline-secondary">Reset</a>
+                            </div>
+                        {{ form_end(searchForm) }}
+                    </div>
                 </div>
             </div>
         </div>

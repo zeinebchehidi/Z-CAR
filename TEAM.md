@@ -50,7 +50,7 @@ Format: `ClassName::method(args)` — what it does — owner.
 - `BookingService::book(user, car, start, end)` — rules 1, 3, 4: pending reservation + pending payment — Hedi
 - Routes: `app_car_index` (`/cars`), `app_car_show` (`/cars/{id}`), `app_booking_new` (`/cars/{id}/book`).
   `car/_card.html.twig` takes `car` and optional `rating`.
-- Twig: `{{ ui.price(amount) }}` from `_macros.html.twig` formats every price (`105,000 DT`). Use it everywhere.
+- Twig: `{{ ui.price(amount) }}` from `_macros.html.twig` formats every price (`105 DT`, `90.50 DT`). Use it everywhere.
 - `ClientReservationService::canCancel/cancel(reservation)` — rule 6 (start in the future; a paid one is refunded via
   `PaymentService::refund`) — `canPay/pay(reservation, PaymentMethod)` — rule 5 (card = paid + confirmed, cash stays pending) — Hedi
 - `ReservationRepository::findByUser(user)` — client's reservations with car + payment, one query — Hedi
@@ -77,7 +77,8 @@ Format: `ClassName::method(args)` — what it does — owner.
   `^/account` → ROLE_USER. Routes outside those prefixes (`/cars/{id}/book`, `/cars/{id}/review`) use `#[IsGranted]`.
   Admin rules are already there — no need to add them again.
 - Navbar links are plain URLs until their route exists, then switched to `path()`.
-- **Currency is the Tunisian dinar**, shown with 3 decimals (`35,000 DT`) via `ui.price()`. The DB columns stay
+- **Currency is the Tunisian dinar**, shown as `80 DT` or `90.50 DT` via `ui.price()` (3 decimals like
+  `80,000 DT` read as eighty thousand). The DB columns stay
   DECIMAL(10,2), which is enough for rental prices (no millimes needed).
 - **Turbo is disabled** (`assets/controllers.json` → `turbo-core.enabled: false`): plain page loads and form posts,
   easier to explain, and a form can re-render with 200 (the booking price summary needs that).
@@ -116,3 +117,4 @@ Questions, heads-ups, requests for the other person. Remove when resolved.
   - Admin prices use `ui.price()` (DT instead of €).
   - `ReservationStatusService::canComplete()` also needs a paid payment and a start date of today or earlier.
   - Admins land on the dashboard after login.
+  - Below 992px the admin menu is folded behind a Menu button, and the categories table scrolls on its own.
