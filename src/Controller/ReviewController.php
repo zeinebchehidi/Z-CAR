@@ -24,7 +24,7 @@ class ReviewController extends AbstractController
 
         // Rule 7 is checked here too, not only by hiding the button on the car page.
         if (!$reviewService->canReview($user, $car)) {
-            $this->addFlash('warning', 'You can review a car once, after you have rented it.');
+            $this->addFlash('warning', ReviewService::REFUSED_MESSAGE);
 
             return $this->redirectToRoute('app_car_show', ['id' => $car->getId()]);
         }

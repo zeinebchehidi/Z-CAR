@@ -115,21 +115,21 @@ class AppFixtures extends Fixture
      */
     private function loadCars(ObjectManager $manager, array $categories): array
     {
-        // [brand, model, year, plate, price per day, fuel, transmission, seats, category, available]
+        // [brand, model, year, plate, price per day in DT, fuel, transmission, seats, category, available]
         $carData = [
-            ['Renault', 'Clio', 2022, '201 TU 1001', '35.00', FuelType::Petrol, Transmission::Manual, 5, 'Economy', true],
-            ['Suzuki', 'Ignis', 2024, '201 TU 1002', '32.00', FuelType::Petrol, Transmission::Manual, 5, 'Economy', true],
-            ['Kia', 'Picanto', 2021, '201 TU 1003', '30.00', FuelType::Petrol, Transmission::Automatic, 4, 'Economy', true],
-            ['Volkswagen', 'Polo', 2022, '201 TU 1004', '45.00', FuelType::Diesel, Transmission::Manual, 5, 'Compact', true],
-            ['Volkswagen', 'Polo', 2024, '201 TU 1005', '50.00', FuelType::Petrol, Transmission::Automatic, 5, 'Compact', true],
+            ['Renault', 'Clio', 2022, '201 TU 1001', '100.00', FuelType::Petrol, Transmission::Manual, 5, 'Economy', true],
+            ['Suzuki', 'Ignis', 2024, '201 TU 1002', '90.00', FuelType::Petrol, Transmission::Manual, 5, 'Economy', true],
+            ['Kia', 'Picanto', 2021, '201 TU 1003', '80.00', FuelType::Petrol, Transmission::Automatic, 4, 'Economy', true],
+            ['Volkswagen', 'Polo', 2022, '201 TU 1004', '120.00', FuelType::Diesel, Transmission::Manual, 5, 'Compact', true],
+            ['Volkswagen', 'Polo', 2024, '201 TU 1005', '130.00', FuelType::Petrol, Transmission::Automatic, 5, 'Compact', true],
             // In maintenance: cannot be booked.
-            ['Hyundai', 'i30', 2021, '201 TU 1006', '50.00', FuelType::Petrol, Transmission::Manual, 5, 'Compact', false],
-            ['Dacia', 'Duster', 2023, '201 TU 1007', '65.00', FuelType::Diesel, Transmission::Manual, 5, 'SUV', true],
-            ['Kia', 'Sportage', 2024, '201 TU 1008', '85.00', FuelType::Hybrid, Transmission::Automatic, 5, 'SUV', true],
-            ['Peugeot', '5008', 2023, '201 TU 1009', '90.00', FuelType::Diesel, Transmission::Automatic, 7, 'SUV', true],
-            ['Mercedes', 'EQE', 2024, '201 TU 1010', '150.00', FuelType::Electric, Transmission::Automatic, 5, 'Luxury', true],
-            ['BMW', 'X7', 2023, '201 TU 1011', '200.00', FuelType::Diesel, Transmission::Automatic, 7, 'Luxury', true],
-            ['Tesla', 'Model 3', 2024, '201 TU 1012', '120.00', FuelType::Electric, Transmission::Automatic, 5, 'Luxury', true],
+            ['Hyundai', 'i30', 2021, '201 TU 1006', '130.00', FuelType::Petrol, Transmission::Manual, 5, 'Compact', false],
+            ['Dacia', 'Duster', 2023, '201 TU 1007', '170.00', FuelType::Diesel, Transmission::Manual, 5, 'SUV', true],
+            ['Kia', 'Sportage', 2024, '201 TU 1008', '220.00', FuelType::Hybrid, Transmission::Automatic, 5, 'SUV', true],
+            ['Peugeot', '5008', 2023, '201 TU 1009', '250.00', FuelType::Diesel, Transmission::Automatic, 7, 'SUV', true],
+            ['Mercedes', 'EQE', 2024, '201 TU 1010', '350.00', FuelType::Electric, Transmission::Automatic, 5, 'Luxury', true],
+            ['BMW', 'X7', 2023, '201 TU 1011', '400.00', FuelType::Diesel, Transmission::Automatic, 7, 'Luxury', true],
+            ['Tesla', 'Model 3', 2024, '201 TU 1012', '300.00', FuelType::Electric, Transmission::Automatic, 5, 'Luxury', true],
         ];
 
         $cars = [];

@@ -57,7 +57,7 @@ Format: `ClassName::method(args)` — what it does — owner.
 - Routes: `app_account_reservations`, `app_account_reservation_cancel` / `_pay` (POST, CSRF), `app_account_payments`,
   `app_account_profile`. Other people's reservation ids return 404 (rule 8).
 - `ReviewService::canReview(user, car)` / `create(user, car, review)` — rule 7: completed rental of that car,
-  one review per car, saved unapproved — Hedi. Route `app_review_new` (`/cars/{id}/review`).
+  within 48 hours after it ends, one review per car, saved unapproved — Hedi. Route `app_review_new` (`/cars/{id}/review`).
 - `ReservationStatusService` — `canConfirm/canCancel/canComplete(reservation)`, `confirm/cancel/complete(reservation)` — Zeineb
 - `PaymentService` — `canValidateCash/canRefund(payment)`, `validateCash(payment)`, `refund(payment)` — Zeineb
 - `DashboardStatsService`, `ReviewModerationService` — admin dashboard and review approve/delete — Zeineb
@@ -81,6 +81,7 @@ Format: `ClassName::method(args)` — what it does — owner.
   DECIMAL(10,2), which is enough for rental prices (no millimes needed).
 - **Turbo is disabled** (`assets/controllers.json` → `turbo-core.enabled: false`): plain page loads and form posts,
   easier to explain, and a form can re-render with 200 (the booking price summary needs that).
+- **Reviews must be written within 48 hours** after the rental ends (from midnight after the end date).
 - After confirming a booking, the client is redirected to `/account/reservations` to pay.
 - The profile page edits name, phone and license only: the email is the login, and there is no password change.
 - Admin pages: controllers in `src/Controller/Admin/` with `#[IsGranted('ROLE_ADMIN')]` on the class, templates in
@@ -102,12 +103,13 @@ Format: `ClassName::method(args)` — what it does — owner.
 ## Messages
 Questions, heads-ups, requests for the other person. Remove when resolved.
 - (Zeineb) Fixtures: 4 users (`admin@carrental.test` / `admin123` ROLE_ADMIN; `sara@`, `youssef@`,
-  `lina@carrental.test` / `client123`), 4 categories, 12 cars (6 with photos), 10 reservations in every status
+  `lina@carrental.test` / `client123`), 4 categories, 12 cars (all with photos), 10 reservations in every status
   with their payments, 4 reviews (2 approved, 2 pending). For Step 5 (Hedi): I'll use your cancel/refund
   services in the admin reservations/payments pages, so please list them here when they exist.
-- (Hedi) Prices are now in dinars. The fixture prices (30–200) were euro-like; realistic Tunisian rates are
-  roughly 80–400 DT/day, could you raise them? Also, `addReservation()` could use `PriceCalculator::calculateTotal()`
-  instead of computing the total itself, so rule 3 lives in one place.
+- (Hedi) In your fixtures I raised the prices to 80–400 DT/day and added photos for the 6 cars without one
+  (sources in `fixtures/images/CREDITS.md`). Pull, then run `doctrine:fixtures:load`.
+  `addReservation()` could still use `PriceCalculator::calculateTotal()`, so rule 3 lives in one place.
+- (Hedi) Your README said reviews are allowed for 30 days: we now use **48 hours**, enforced in `ReviewService`.
 - (Hedi) I fixed four things in your admin area:
   - Blank required fields showed a 500 error when editing a car, user or category; now a validation message.
     For this, five `Car` setters (year, pricePerDay, fuelType, transmission, seats) accept null. **No migration needed.**
